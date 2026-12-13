@@ -21,7 +21,7 @@ CRuby `msgpack` gem. Every String is packed as str; the CRuby gem packs binary
 PicoRuby (mruby and mruby/c VMs) and mruby, in the build configuration:
 
 ```ruby
-conf.gem github: 'bash0C7/picoruby-msgpack', branch: 'main'
+conf.gem github: 'minishibakobo/picoruby-msgpack', branch: 'main'
 ```
 
 mruby/c, which has no gem system: compile `mrblib/msgpack.rb` together with
