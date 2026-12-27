@@ -18,10 +18,11 @@ CRuby `msgpack` gem. Every String is packed as str; the CRuby gem packs binary
 
 ## Installation
 
-PicoRuby (mruby and mruby/c VMs) and mruby, in the build configuration:
+PicoRuby (mruby and mruby/c VMs) and mruby, in the build configuration, pinned
+to a commit of this repository:
 
 ```ruby
-conf.gem github: 'minishibakobo/picoruby-msgpack', branch: 'main'
+conf.gem github: 'minishibakobo/picoruby-msgpack', checksum_hash: '<commit>'
 ```
 
 mruby/c, which has no gem system: compile `mrblib/msgpack.rb` together with
@@ -65,14 +66,26 @@ Errors:
 
 ## Development
 
-Requirements: git, a C compiler, make, Ruby with Bundler, and Docker.
+Requirements: git, a C compiler, make, the CRuby in `.ruby-version`, and, for the
+32-bit VM, Linux on x86_64 with gcc-multilib. On another machine that VM is built
+and run in a Linux container with Docker.
 
 ```sh
 bundle install
-bundle exec rake test
+rake test                                            # every check
+bundle exec ruby test/run_all.rb picoruby mrubyc64   # the ones named
+rake lint                                            # RuboCop's Lint on the code CRuby runs
 ```
 
-Each step writes its output to `build/logs/`.
+[picorake](https://github.com/minishibakobo/picorake) runs the same tasks. The
+versions of mruby, mruby/c and PicoRuby are in `test/run_all.rb`. The checks run
+side by side. A VM is built again when the content of what it is made from
+changes. Each step writes its output to `build/`.
+
+`mrubyc32_large`, `mrubyc64_large` and `femtoruby_large` fail, and so does
+`rake test`: they go past the sizes in "Limits on mruby/c", where mruby/c
+raises nothing
+([#5](https://github.com/minishibakobo/picoruby-msgpack/issues/5)).
 
 ## License
 

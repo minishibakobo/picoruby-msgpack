@@ -1,6 +1,5 @@
-MRuby::Build.new do |conf|
+MRuby::Build.new("msgpack_picoruby") do |conf|
   conf.toolchain
-  conf.build_dir = File.join(MRUBY_ROOT, "build", "msgpack_picoruby")
 
   conf.cc.defines << "MRB_TICK_UNIT=4"
   conf.cc.defines << "MRB_TIMESLICE_TICK_COUNT=3"
