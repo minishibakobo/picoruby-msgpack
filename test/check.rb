@@ -167,6 +167,19 @@ class Check
     end
   end
 
+  # Up to max packed bytes the value makes the round trip, past it pack raises
+  def limits(list, max)
+    i = 0
+    while i < list.size
+      if list[i][3] <= max
+        large([list[i]])
+      else
+        pack_error(build(list[i][0], list[i][1]), RangeError)
+      end
+      i += 1
+    end
+  end
+
   def report
     puts "#{@n} tests, #{@f} failures"
   end

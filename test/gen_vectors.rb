@@ -76,6 +76,17 @@ LARGE = [
   ["map", 65536, (0...65536).to_h { |i| [i, 0] }]
 ]
 
+# A String of mruby/c holds 65535 bytes at most: each kind at the largest that packs into one, and one more
+LIMITS = [
+  ["str", 65532, "x" * 65532],
+  ["str", 65533, "x" * 65533],
+  ["str", 65535, "x" * 65535],
+  ["array", 65532, [0] * 65532],
+  ["array", 65533, [0] * 65533],
+  ["map", 16479, (0...16479).to_h { |i| [i, 0] }],
+  ["map", 16480, (0...16480).to_h { |i| [i, 0] }]
+]
+
 RANGE32 = %w[ce80000000 cf0000000100000000 d3ffffffff7fffffff d30000000080000000]
 
 RANGE64 = %w[cf8000000000000000 cfffffffffffffffff]
@@ -142,12 +153,14 @@ File.open(File.join(out, "vectors_errors.rb"), "w") do |f|
   f.puts "]"
   f.puts "RANGE32 = #{RANGE32.inspect}"
   f.puts "RANGE64 = #{RANGE64.inspect}"
-  f.puts "LARGE = ["
-  LARGE.each do |kind, n, value|
-    bytes = MessagePack.pack(value)
-    f.puts "  [#{kind.inspect}, #{n}, #{hex(bytes[0, 5]).inspect}, #{bytes.bytesize}],"
+  { "LARGE" => LARGE, "LIMITS" => LIMITS }.each do |name, list|
+    f.puts "#{name} = ["
+    list.each do |kind, n, value|
+      bytes = MessagePack.pack(value)
+      f.puts "  [#{kind.inspect}, #{n}, #{hex(bytes[0, 5]).inspect}, #{bytes.bytesize}],"
+    end
+    f.puts "]"
   end
-  f.puts "]"
 end
 File.open(File.join(out, "vectors_bigint.rb"), "w") do |f|
   f.puts "B_ROUNDTRIP = ["

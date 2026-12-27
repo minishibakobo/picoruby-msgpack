@@ -30,8 +30,17 @@ module MessagePack
       @buf
     end
 
+    # mruby/c keeps the length of a String in 16 bits, and << past it wraps around silently
+    def add(s)
+      n = @buf.bytesize + s.bytesize
+      @buf << s
+      unless @buf.bytesize == n
+        raise RangeError, "packed data too long"
+      end
+    end
+
     def byte(n)
-      @buf << n.chr
+      add(n.chr)
     end
 
     def uint(n, width)
@@ -109,7 +118,7 @@ module MessagePack
         byte(0xdb)
         uint(n, 4)
       end
-      @buf << s
+      add(s)
     end
 
     def write(obj)
@@ -123,7 +132,7 @@ module MessagePack
         int(obj)
       elsif obj.is_a?(Float)
         byte(0xcb)
-        @buf << MessagePack.float64_bytes(obj)
+        add(MessagePack.float64_bytes(obj))
       elsif obj.is_a?(String)
         str(obj)
       elsif obj.is_a?(Symbol)

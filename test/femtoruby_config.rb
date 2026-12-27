@@ -1,6 +1,5 @@
-MRuby::Build.new do |conf|
+MRuby::Build.new("msgpack_femtoruby") do |conf|
   conf.toolchain
-  conf.build_dir = File.join(MRUBY_ROOT, "build", "msgpack_femtoruby")
 
   conf.cc.defines << "PICORB_PLATFORM_POSIX"
   conf.cc.defines << "PICORB_INT64"
