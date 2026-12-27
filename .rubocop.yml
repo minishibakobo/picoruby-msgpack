@@ -13,6 +13,7 @@ AllCops:
     - test/run.rb
     - test/run_{bigint,int32,int64,large,range64}.rb
     - test/smoke.rb
+    - vendor/**/*
 
 Lint:
   Enabled: true
