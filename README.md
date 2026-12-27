@@ -54,14 +54,17 @@ Errors:
 - `MessagePack::UnknownExtTypeError` (a `MessagePack::UnpackError`): an ext type.
 - `RangeError`: unpacking an integer that the VM's Integer cannot hold, or
   packing an Integer outside both the int64 and the uint64 range. On the mruby
-  VM with `mruby-bigint`, such an integer unpacks as a Bignum instead.
+  VM with `mruby-bigint`, such an integer unpacks as a Bignum instead. On
+  mruby/c, also packing into more than 65535 bytes.
 - `TypeError`: packing any other class.
 
 ## Limits on mruby/c
 
-- A String longer than 65535 bytes (including the String `pack` returns), an
-  Array with more than 65535 elements, or a Hash with more than 32767 pairs
-  cannot be packed or unpacked.
+- A String holds 65535 bytes at most, and so does the String `pack` returns:
+  `pack` raises `RangeError` past that.
+- A String, an Array of more than 65535 elements or a Hash of more than 32767
+  pairs that the application itself grows past the limit is already broken
+  before `pack` gets it. mruby/c raises nothing there, and `pack` cannot tell.
 - On R2P2's mruby/c firmware for Pico 2 W, a subnormal Float packs as zero.
 
 ## Development
@@ -81,11 +84,6 @@ rake lint                                            # RuboCop's Lint on the cod
 versions of mruby, mruby/c and PicoRuby are in `test/run_all.rb`. The checks run
 side by side. A VM is built again when the content of what it is made from
 changes. Each step writes its output to `build/`.
-
-`mrubyc32_large`, `mrubyc64_large` and `femtoruby_large` fail, and so does
-`rake test`: they go past the sizes in "Limits on mruby/c", where mruby/c
-raises nothing
-([#5](https://github.com/minishibakobo/picoruby-msgpack/issues/5)).
 
 ## License
 
